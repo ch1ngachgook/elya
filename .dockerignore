@@ -1,0 +1,16 @@
+.github
+.env
+.git
+node_modules
+__pycache__
+*.pyc
+*.pyo
+.DS_Store
+
+# secrets and creds
+gha-creds-*.json
+*-creds-*.json
+*service-account*.json
+.env
+.env.*
+.git

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package controller;
+
+enum States {
+  LightOn         = 0;
+  LightOff        = 1;
+  DoorLockOpen    = 2;
+  DoorLockClose   = 3;
+  Channel1On      = 4;
+  Channel1Off     = 5;
+  Channel2On      = 6;
+  Channel2Off     = 7;
+}
+
+message DeviceInfo {
+  string ip       = 1;
+  string mac      = 2;
+  string ble_name = 3;
+  string token    = 4;
+}
+
+message DeviceState {
+  bool   light       = 1;
+  bool   door_open   = 2;
+  bool   channel1    = 3;
+  bool   channel2    = 4;
+  float  temperature = 5;
+  float  pressure    = 6;
+  float  humidity    = 7;
+}
+
+message ClientMessage {
+  oneof command {
+    bool    get_info  = 1;
+    bool    get_state = 2;
+    States  set_state = 3;
+  }
+}
+
+message ServerMessage {
+  oneof payload {
+    DeviceInfo info  = 1;
+    DeviceState state = 2;
+    bool        ok    = 3;
+  }
+}

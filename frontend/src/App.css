@@ -1,0 +1,110 @@
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+}
+
+/* ====================== PWA Styles ====================== */
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pwa-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 15, 0.96);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(34, 211, 238, 0.25);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+  }
+
+  .pwa-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #94a3b8;
+    transition: all 0.25s ease;
+  }
+
+  .pwa-nav-item.active {
+    color: #22d3ee;
+    text-shadow: 0 0 15px #22d3ee;
+  }
+}
+
+/* BLE */
+.ble-connected {
+  background: rgba(34, 211, 238, 0.15);
+  color: #22d3ee;
+  box-shadow: 0 0 18px #22d3ee;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+}
+
+.ble-disconnected {
+  background: rgba(248, 113, 113, 0.15);
+  color: #f87171;
+}
+
+/* Door Animation */
+@keyframes unlock-door {
+  0%   { transform: rotate(-10deg) scale(0.95); }
+  35%  { transform: rotate(18deg) scale(1.05); }
+  70%  { transform: rotate(-12deg) scale(0.96); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.door-unlock-animation {
+  animation: unlock-door 0.75s ease-in-out;
+}
+
+/* Toggle */
+.control-toggle {
+  position: relative;
+  display: inline-block;
+  width: 70px;
+  height: 38px;
+}
+
+.control-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #1e2937;
+  border: 2px solid #475569;
+  transition: all 0.4s ease;
+  border-radius: 9999px;
+}
+
+.control-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 30px;
+  width: 30px;
+  left: 4px;
+  bottom: 4px;
+  background: #64748b;
+  border-radius: 50%;
+  transition: all 0.4s ease;
+}
+
+input:checked + .control-toggle-slider {
+  border-color: #22d3ee;
+  box-shadow: 0 0 22px #22d3ee;
+}
+
+input:checked + .control-toggle-slider:before {
+  transform: translateX(32px);
+  background: #22d3ee;
+  box-shadow: 0 0 18px #22d3ee;
+}
