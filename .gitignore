@@ -57,3 +57,6 @@ localstack_data/
 elya.archive
 
 room_images/
+
+certs/
+*.srl

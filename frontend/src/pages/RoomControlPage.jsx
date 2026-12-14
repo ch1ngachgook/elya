@@ -4,7 +4,7 @@ import RoomStatus from '../components/RoomStatus';
 import { useAuthStore, useRoomStore } from '../store/useStore';
 import axios from 'axios';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const API = `${process.env.REACT_APP_BACKEND_URL || ''}/api`;
 
 // Страница управления комнатой для администраторов
 const RoomControlPage = () => {

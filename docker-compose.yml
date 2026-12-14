@@ -6,11 +6,15 @@ services:
       args:
         - FRONTEND_ENV=${FRONTEND_ENV:-}
     ports:
-      - "8080:8080"
-      - "8001:8001"
+      - "8080:8080"     # теперь только редирект на HTTPS
+      - "8443:8443"     # HTTPS
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
     depends_on:
-      - mongo
-      - localstack
+      mongo:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
     environment:
       - MONGO_URL=mongodb://mongo:27017
       - DB_NAME=elya_db
@@ -24,6 +28,12 @@ services:
     image: mongo:7
     volumes:
       - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   localstack:
@@ -36,6 +46,12 @@ services:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
     volumes:
       - "./localstack_data:/var/lib/localstack"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_localstack/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
     restart: unless-stopped
 
 volumes:
