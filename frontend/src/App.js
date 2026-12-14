@@ -285,7 +285,7 @@ const ProfilePage = () => {
     setMessage(null);
     
     try {
-      const response = await fetch('http://localhost:8000/api/users/me', {
+      const response = await fetch('/api/users/me', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -434,9 +434,11 @@ const Home = () => {
     navigate(`/room/${roomId}`);
   };
   
-  const isBookedByUser = (roomId) => {
-    return userBookings.some(booking => booking.room_id === roomId);
-  };
+ const isBookedByUser = (roomId) => {
+  return userBookings.some(
+    booking => booking.room_id === roomId && booking.status === 'active'
+  );
+};
   
   if (loading) {
     return <div className="container mx-auto px-4 py-8 text-center">Загрузка списка номеров...</div>;
@@ -461,7 +463,14 @@ const Home = () => {
           const bookedByUser = isBookedByUser(room.id);
           
           return (
-            <div key={room.id} className="card hover:shadow-lg transition-shadow">
+           <div key={room.id} className="card hover:shadow-lg transition-shadow">
+              {room.photos && room.photos.length > 0 && (
+                <img
+                  src={room.photos[0]}
+                  alt={`Номер ${room.room_number}`}
+                  style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 8, marginBottom: 12 }}
+                />
+              )}
               <h3 className="text-xl font-semibold mb-2">Номер {room.room_number}</h3>
               <p className="text-gray-600 mb-1">Этаж: {room.floor}</p>
               <p className="text-gray-600 mb-1">Цена: {room.price_per_night}₽/ночь</p>
@@ -549,7 +558,7 @@ const MyBookings = () => {
       for (const booking of userBookings) {
         if (!rooms[booking.room_id]) {
           try {
-            const response = await fetch(`http://localhost:8000/api/rooms/${booking.room_id}`, {
+            const response = await fetch(`/api/rooms/${booking.room_id}`, {
               headers: { Authorization: `Bearer ${token}` }
             });
             const room = await response.json();

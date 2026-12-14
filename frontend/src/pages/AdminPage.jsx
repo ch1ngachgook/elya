@@ -6,7 +6,7 @@ import { useAuthStore, useRoomStore } from '../store/useStore';
 import controllerAPI from '../services/controllerApi';
 import axios from 'axios';
 
-const API = `${process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000'}/api`;
+const API = `${process.env.REACT_APP_BACKEND_URL || ''}/api`;
 
 // Страница панели администратора
 const AdminPage = () => {

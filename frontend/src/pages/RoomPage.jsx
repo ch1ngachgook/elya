@@ -94,6 +94,21 @@ const RoomPage = () => {
         <h1 className="text-3xl font-bold mb-6">
           Комната {room.room_number}
         </h1>
+
+        {room.photos && room.photos.length > 0 && (
+  <div className="mb-6 space-y-3">
+    {room.photos.map((url, i) => (
+      <img
+        key={i}
+        src={url}
+        alt={`Комната ${room.room_number}`}
+        style={{ width: '100%', maxHeight: 320, objectFit: 'cover', borderRadius: 8 }}
+      />
+    ))}
+  </div>
+)}
+<p className="mb-2">{room.description}</p>
+<p className="mb-6 font-semibold">{room.price_per_night} ₽ за ночь</p>
         
         <div className="card mb-6">
           <RoomStatus roomId={id} isConnected={connected} />

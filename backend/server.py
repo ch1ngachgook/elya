@@ -1,10 +1,12 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request, UploadFile, File
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import boto3
+from botocore.client import Config
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
@@ -30,6 +32,27 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/token")
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
+
+s3_client = boto3.client(
+    's3',
+    endpoint_url=os.environ.get('AWS_ENDPOINT_URL', 'http://localhost:4566'),
+    aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID', 'test'),
+    aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY', 'test'),
+    region_name='us-east-1',
+    config=Config(signature_version='s3v4')
+)
+
+BUCKET_NAME = 'hotel-rooms-images'
+
+@app.on_event("startup")
+def create_bucket():
+    try:
+        s3_client.create_bucket(Bucket=BUCKET_NAME)
+        print(f"Bucket {BUCKET_NAME} created")
+    except s3_client.exceptions.BucketAlreadyExists:
+        print(f"Bucket {BUCKET_NAME} already exists")
+    except Exception as e:
+        print(f"Error creating bucket: {e}")
 
 # Инициализация контроллера устройства
 device_controller = DeviceController()
@@ -91,6 +114,7 @@ class Room(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     room_number: str
     floor: int
+    photos: List[str] = []
     price_per_night: float
     description: str
     status: RoomStatusEnum = RoomStatusEnum.AVAILABLE
@@ -340,6 +364,37 @@ async def create_room(room: RoomCreate, current_user: User = Depends(get_admin_u
 async def get_rooms():
     rooms = await db.rooms.find().to_list(1000)
     return [Room(**room) for room in rooms]
+
+@api_router.post("/rooms/{room_id}/upload-photo")
+async def upload_room_photo(room_id: str, file: UploadFile = File(...)):
+    room = await db.rooms.find_one({"id": room_id})
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    
+    file_extension = file.filename.split(".")[-1]
+    file_key = f"rooms/{room_id}/{uuid.uuid4()}.{file_extension}"
+    
+    try:
+        s3_client.upload_fileobj(
+            file.file,
+            BUCKET_NAME,
+            file_key,
+            ExtraArgs={
+                "ContentType": file.content_type,
+                "ACL": "public-read"
+            }
+        )
+        
+        file_url = f"http://localhost:4566/{BUCKET_NAME}/{file_key}"
+        
+        await db.rooms.update_one(
+            {"id": room_id},
+            {"$push": {"photos": file_url}}
+        )
+        
+        return {"message": "File uploaded successfully", "url": file_url}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @api_router.get("/rooms/{room_id}", response_model=Room)
 async def get_room(room_id: str):

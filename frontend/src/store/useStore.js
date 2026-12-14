@@ -3,7 +3,7 @@ import axios from 'axios';
 import controllerAPI from '../services/controllerApi';
 
 // Исправление: задаём запасной URL, если переменная окружения не задана
-const BACKEND_URL = 'http://localhost:8000';
+const BACKEND_URL = '';
 const API = `${BACKEND_URL}/api`;
 
 // Хранилище аутентификации пользователя

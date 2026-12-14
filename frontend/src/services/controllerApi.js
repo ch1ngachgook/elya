@@ -8,7 +8,7 @@ const BLE_SERVICE_UUID = '0000ff00-0000-1000-8000-00805f9b34fb';
 const BLE_CHARACTERISTIC_UUID = '0000ff02-0000-1000-8000-00805f9b34fb';
 
 // API URL (берём из переменной окружения или используем localhost)
-const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_BACKEND_URL || '';
 
 // Состояния для SetState
 export const States = {
